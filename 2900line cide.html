@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncSeller - Multi-Platform Product Sync & Seller Management Dashboard</title>
+  <meta name="description" content="Manage products, inventory, and customer communications across multiple e-commerce platforms from a single dashboard.">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* ==================== STYLES (stand-in for style.css) ==================== */
+    :root{
+      --bg:#f5f6fa; --fg:#1b1f2a; --card:#fff; --muted:#eef0f6; --muted-fg:#667085; --border:#e4e7ee;
+      --primary:#4f46e5; --primary-fg:#fff; --success:#12a150; --warning:#e08a00; --danger:#e5484d; --destructive:#e5484d;
+      --sidebar-bg:#111827; --sidebar-fg:#f8fafc; --sidebar-hover:#1f2937;
+      --gradient-primary:linear-gradient(135deg,#6366f1,#4f46e5); --shadow-glow:0 4px 14px rgba(79,70,229,.35);
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--fg);font-size:15px;line-height:1.5}
+    h1,h2,h3,h4,p{margin:0}
+    button{font-family:inherit}
+    img{display:block}
+    svg.lucide,i[data-lucide]{width:18px;height:18px;flex-shrink:0}
+
+    /* utilities */
+    .flex{display:flex}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.flex-1{flex:1}
+    .items-center{align-items:center}.items-start{align-items:flex-start}.items-end{align-items:flex-end}
+    .justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-start{justify-content:flex-start}.justify-end{justify-content:flex-end}
+    .gap-1{gap:4px}.gap-2{gap:8px}.gap-3{gap:12px}.gap-4{gap:16px}.gap-6{gap:24px}
+    .w-full{width:100%}.min-w-0{min-width:0}.overflow-hidden{overflow:hidden}
+    .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .rounded-lg{border-radius:10px}.rounded-xl{border-radius:14px}
+    .p-3{padding:12px}.p-4{padding:16px}
+    .mt-1{margin-top:4px}.mt-2{margin-top:8px}.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mt-8{margin-top:32px}
+    .mb-1{margin-bottom:4px}.mb-3{margin-bottom:12px}.mb-4{margin-bottom:16px}.mb-6{margin-bottom:24px}.mb-8{margin-bottom:32px}
+    .text-xs{font-size:12px}.text-sm{font-size:13px}.text-lg{font-size:18px}.text-2xl{font-size:24px}.text-3xl{font-size:30px}
+    .text-center{text-align:center}
+    .text-muted{color:var(--muted-fg)}.text-success{color:var(--success)}.text-warning{color:var(--warning)}.text-danger{color:var(--danger)}.text-primary{color:var(--primary)}
+    .font-medium{font-weight:500}.font-semibold{font-weight:600}.font-bold{font-weight:700}
+    .grid{display:grid}
+    .grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .gap-6.grid,.grid.gap-6{gap:24px}
+
+    /* animations */
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+    @keyframes pulse{50%{opacity:.4}}
+    .animate-fade-in{animation:fadeIn .4s ease both}
+    .animate-slide-up{animation:slideUp .45s ease both}
+    .animate-pulse{animation:pulse 2s infinite}
+
+    /* buttons */
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;
+      border:1px solid transparent;font-weight:600;font-size:14px;cursor:pointer;transition:.15s;white-space:nowrap}
+    .btn-primary{background:var(--gradient-primary);color:var(--primary-fg);box-shadow:var(--shadow-glow)}
+    .btn-primary:hover{filter:brightness(1.08)}
+    .btn-outline{background:var(--card);border-color:var(--border);color:var(--fg)}
+    .btn-outline:hover{background:var(--muted)}
+    .btn-ghost{background:transparent;color:var(--primary)}
+    .btn-ghost:hover{background:var(--muted)}
+    .btn-destructive{background:var(--destructive);color:#fff}
+    .btn-sm{height:34px;padding:0 12px;font-size:13px}
+    .btn:focus-visible,.nav-item:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
+
+    /* forms */
+    .form-group{margin-bottom:16px}
+    .label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+    .input{width:100%;height:42px;padding:0 12px;border:1px solid var(--border);border-radius:10px;background:#fff;font:inherit;color:var(--fg)}
+    .input:focus{outline:2px solid #a5b4fc;border-color:var(--primary)}
+    textarea.input,.textarea{height:auto;padding:10px 12px;resize:vertical}
+    .select{appearance:auto}
+    .input-icon{position:relative}
+    .input-icon .input{padding-left:40px}
+    .icon-left{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted-fg);display:flex}
+    .divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--muted-fg);font-size:13px}
+    .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--border)}
+
+    /* cards */
+    .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+    .stat-card{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px}
+    .stat-card.variant-primary{border-left:4px solid var(--primary)}
+    .stat-card.variant-success{border-left:4px solid var(--success)}
+    .stat-card.variant-warning{border-left:4px solid var(--warning)}
+    .stat-card.variant-danger{border-left:4px solid var(--danger)}
+    .stat-label{font-size:13px;color:var(--muted-fg)}
+    .stat-value{font-size:26px;font-weight:700;margin-top:2px}
+    .stat-trend{display:flex;align-items:center;gap:4px;font-size:12px;margin-top:6px}
+    .stat-trend.positive{color:var(--success)}
+    .stat-trend i,.stat-trend svg{width:14px;height:14px}
+    .stat-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .stat-icon.primary{background:rgba(79,70,229,.12);color:var(--primary)}
+    .stat-icon.success{background:rgba(18,161,80,.12);color:var(--success)}
+    .stat-icon.warning{background:rgba(224,138,0,.12);color:var(--warning)}
+    .stat-icon.danger{background:rgba(229,72,77,.12);color:var(--danger)}
+
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .badge i,.badge svg{width:14px;height:14px}
+    .badge-success{background:rgba(18,161,80,.12);color:var(--success)}
+    .badge-warning{background:rgba(224,138,0,.14);color:var(--warning)}
+    .badge-danger{background:rgba(229,72,77,.12);color:var(--danger)}
+
+    .empty-state{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px;text-align:center;color:var(--muted-fg)}
+    .empty-state-icon{width:52px;height:52px;border-radius:50%;background:var(--muted);display:flex;align-items:center;justify-content:center}
+
+    /* layout shell */
+    .app-container{display:flex;min-height:100vh}
+    .sidebar{width:250px;background:var(--sidebar-bg);color:var(--sidebar-fg);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0}
+    .sidebar-header{display:flex;align-items:center;gap:12px;padding:20px}
+    .sidebar-logo{width:40px;height:40px;border-radius:12px;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:var(--shadow-glow)}
+    .sidebar-brand{font-size:19px;font-weight:700}
+    .sidebar-nav{flex:1;display:flex;flex-direction:column;gap:4px;padding:8px 12px;overflow-y:auto}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:10px;background:transparent;color:rgba(248,250,252,.7);font-size:14px;font-weight:500;cursor:pointer;text-align:left}
+    .nav-item:hover{background:var(--sidebar-hover);color:#fff}
+    .nav-item.active{background:var(--gradient-primary);color:#fff}
+    .nav-badge{margin-left:auto;background:var(--danger);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:1px 8px}
+    .sidebar-footer{padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+    .user-card{display:flex;align-items:center;gap:10px;padding:8px}
+    .user-avatar{width:38px;height:38px;border-radius:50%;background:var(--gradient-primary);display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+    .user-info{flex:1;min-width:0}
+    .user-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .user-business{font-size:12px;color:rgba(248,250,252,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .logout-btn{background:transparent;border:0;color:rgba(248,250,252,.7);cursor:pointer;padding:6px;border-radius:8px}
+    .logout-btn:hover{background:var(--sidebar-hover);color:#fff}
+    .main-content{flex:1;min-width:0;padding:28px 32px}
+    .page-header{margin-bottom:24px}
+    .page-title{font-size:26px;font-weight:700}
+    .page-subtitle{color:var(--muted-fg);margin-top:4px}
+
+    /* login */
+    .login-container{display:grid;grid-template-columns:1.1fr 1fr;min-height:100vh}
+    .login-branding{background:linear-gradient(160deg,#111827,#312e81);color:var(--sidebar-fg);padding:40px;display:flex;flex-direction:column;justify-content:space-between}
+    .login-branding h1{font-size:40px;line-height:1.2;font-weight:700;margin-bottom:16px}
+    .login-branding h1 span{color:#a5b4fc}
+    .login-branding p{color:rgba(248,250,252,.7);max-width:460px}
+    .platform-icons{display:flex;gap:12px;margin-top:28px}
+    .platform-icon{width:54px;height:54px;border-radius:14px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:26px}
+    .login-form-container{display:flex;align-items:center;justify-content:center;padding:32px;background:var(--bg)}
+    .login-form{width:100%;max-width:420px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px}
+    .login-form h2{font-size:24px;font-weight:700}
+    .login-form>p{color:var(--muted-fg);margin:4px 0 24px}
+
+    /* products */
+    .product-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+    .product-image{aspect-ratio:4/3;background:var(--muted);overflow:hidden}
+    .product-image img{width:100%;height:100%;object-fit:cover}
+    .product-content{padding:14px;display:flex;flex-direction:column;gap:10px}
+    .product-header{display:flex;gap:8px;justify-content:space-between;align-items:flex-start}
+    .product-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .product-category{font-size:12px;color:var(--muted-fg)}
+    .product-price{font-weight:700;font-size:17px}
+    .product-stock{font-size:12px;font-weight:600}
+    .product-stock.ok{color:var(--success)}.product-stock.low{color:var(--warning)}.product-stock.out{color:var(--danger)}
+    .product-platforms{display:flex;gap:6px;font-size:18px}
+    .product-actions{display:flex;gap:8px}
+
+    /* modal */
+    .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:100}
+    .modal-overlay.active{display:flex}
+    .modal{background:var(--card);border-radius:16px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;padding:24px}
+    .modal-header{margin-bottom:20px}
+    .modal-title{font-size:20px;font-weight:700}
+    .modal-description{color:var(--muted-fg);font-size:14px;margin-top:2px}
+    .checkbox-wrapper{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer}
+    .checkbox-wrapper.checked{border-color:var(--primary);background:rgba(79,70,229,.06)}
+    .checkbox{width:20px;height:20px;border:2px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;color:transparent}
+    .checkbox i,.checkbox svg{width:14px;height:14px}
+    .checkbox-wrapper.checked .checkbox{background:var(--primary);border-color:var(--primary);color:#fff}
+
+    /* table / progress */
+    .table-container{overflow-x:auto}
+    .table{width:100%;border-collapse:collapse}
+    .table th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-fg);padding:12px 16px;background:var(--muted)}
+    .table td{padding:12px 16px;border-bottom:1px solid var(--border);vertical-align:middle}
+    .progress{height:8px;border-radius:999px;background:var(--muted);overflow:hidden}
+    .progress-bar{height:100%;border-radius:999px}
+    .progress-bar.success{background:var(--success)}.progress-bar.warning{background:var(--warning)}.progress-bar.danger{background:var(--danger)}
+
+    /* messages */
+    .messages-container{display:grid;grid-template-columns:240px 1fr;gap:16px;min-height:560px}
+    .messages-platforms{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:8px;align-self:start}
+    .messages-platforms h3{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted-fg);margin-bottom:4px}
+    .message-platform-btn{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;background:#fff;cursor:pointer;text-align:left}
+    .message-platform-btn.active{border-color:var(--primary);background:rgba(79,70,229,.06)}
+    .message-platform-icon{font-size:24px}
+    .message-platform-name{font-weight:600;font-size:14px}
+    .message-platform-count{font-size:12px;color:var(--muted-fg)}
+    .message-platform-badge{background:var(--primary);color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 8px}
+    .messages-content{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px;min-width:0}
+    .messages-content>.card{grid-column:1/-1}
+    .messages-list,.message-detail{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);display:flex;flex-direction:column;min-width:0;overflow:hidden}
+    .messages-list-header{padding:14px 16px;font-weight:600;border-bottom:1px solid var(--border)}
+    .messages-list-content{overflow-y:auto;max-height:520px}
+    .message-item{padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+    .message-item:hover{background:var(--muted)}
+    .message-item.active{background:rgba(79,70,229,.08)}
+    .message-item-header{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+    .message-sender{display:flex;align-items:center;gap:6px;font-weight:500}
+    .message-item.unread .message-sender{font-weight:700}
+    .message-unread-dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+    .message-time{font-size:12px;color:var(--muted-fg);white-space:nowrap}
+    .message-subject{font-size:13px;font-weight:600;margin-top:2px}
+    .message-preview{font-size:13px;color:var(--muted-fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .message-detail-header{padding:16px;border-bottom:1px solid var(--border)}
+    .message-detail-subject{font-size:18px;font-weight:700}
+    .message-detail-meta{display:flex;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--muted-fg);margin-top:4px}
+    .message-detail-sender{font-weight:600;color:var(--fg)}
+    .message-detail-body{padding:16px;flex:1}
+    .message-detail-footer{padding:16px;border-top:1px solid var(--border)}
+    .message-reply{display:flex;flex-direction:column;gap:10px}
+
+    /* platforms */
+    .platform-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+    .platform-card.connected{border-color:rgba(18,161,80,.35)}
+    .platform-card-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+    .platform-info{display:flex;align-items:center;gap:12px}
+    .platform-icon-large{font-size:36px}
+    .platform-name{font-size:17px;font-weight:700}
+    .platform-status{display:flex;align-items:center;gap:4px;font-size:13px}
+    .platform-status i,.platform-status svg{width:14px;height:14px}
+    .platform-status.connected{color:var(--success)}.platform-status.disconnected{color:var(--muted-fg)}
+    .platform-card-content{padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+    .platform-description{font-size:14px;color:var(--muted-fg)}
+    .platform-features{display:flex;flex-wrap:wrap;gap:6px}
+    .platform-feature{font-size:12px;background:var(--muted);border-radius:999px;padding:3px 10px}
+    .platform-stats{display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--muted);border-radius:10px}
+    .platform-stat-row{display:flex;justify-content:space-between;font-size:14px}
+    .platform-actions{display:flex;gap:8px}
+    .switch{width:44px;height:24px;border-radius:999px;background:#cbd2dd;position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+    .switch::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+    .switch.active{background:var(--success)}
+    .switch.active::after{left:23px}
+
+    /* toast */
+    .toast-container{position:fixed;top:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:200}
+    .toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;background:#fff;border:1px solid var(--border);box-shadow:0 8px 24px rgba(0,0,0,.12);animation:slideUp .3s ease}
+    .toast.success{border-left:4px solid var(--success)}.toast.success i,.toast.success svg{color:var(--success)}
+    .toast.error{border-left:4px solid var(--danger)}.toast.error i,.toast.error svg{color:var(--danger)}
+
+    /* responsive */
+    @media (max-width:1200px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:900px){
+      .app-container{flex-direction:column}
+      .sidebar{width:100%;height:auto;position:static}
+      .sidebar-header{padding:12px 16px}
+      .sidebar-nav{flex-direction:row;overflow-x:auto;padding:4px 12px 12px}
+      .nav-item{white-space:nowrap}
+      .sidebar-footer{display:none}
+      .main-content{padding:18px 16px}
+      .grid-3,.grid-2,.grid-4,.grid-6{grid-template-columns:1fr}
+      [style*="grid-column"]{grid-column:auto!important}
+      .login-container{grid-template-columns:1fr}
+      .login-branding{padding:24px;gap:24px}
+      .login-branding h1{font-size:28px}
+      .messages-container,.messages-content{grid-template-columns:1fr}
+    }
+    @media (min-width:901px) and (max-width:1200px){.grid-3,.grid-6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (min-width:1201px){.grid-6{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  </style>
+</head>
+
+<body>
+
+  <!-- Main Application -->
+  <div id="app"></div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ==================== APP SCRIPT (script.js) ==================== -->
+  <script>
+    // ==================== DATA ====================
+    const initialPlatforms = [
+      { id: 'amazon', name: 'Amazon', icon: '🛒', connected: true, color: '#FF9900' },
+      { id: 'flipkart', name: 'Flipkart', icon: '🛍️', connected: true, color: '#FFCC00' },
+      { id: 'shopify', name: 'Shopify', icon: '🏪', connected: true, color: '#95BF47' },
+      { id: 'ebay', name: 'eBay', icon: '🏷️', connected: false, color: '#E53238' },
+      { id: 'walmart', name: 'Walmart', icon: '🏬', connected: false, color: '#0071DC' },
+    ];
+
+    const initialProducts = [
+      {
+        id: '1',
+        name: 'Wireless Bluetooth Headphones',
+        description: 'Premium noise-cancelling headphones with 40hr battery life',
+        price: 2999,
+        stock: 45,
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400',
+        platforms: ['amazon', 'flipkart', 'shopify'],
+        syncStatus: 'synced',
+        createdAt: '2024-01-15',
+        updatedAt: '2024-01-20',
+      },
+      {
+        id: '2',
+        name: 'Smart Fitness Watch',
+        description: 'Advanced health monitoring with GPS tracking',
+        price: 4999,
+        stock: 12,
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400',
+        platforms: ['amazon', 'shopify'],
+        syncStatus: 'synced',
+        createdAt: '2024-01-10',
+        updatedAt: '2024-01-18',
+      },
+      {
+        id: '3',
+        name: 'Organic Cotton T-Shirt',
+        description: 'Eco-friendly premium cotton, multiple colors available',
+        price: 799,
+        stock: 3,
+        category: 'Fashion',
+        image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=400',
+        platforms: ['flipkart', 'shopify'],
+        syncStatus: 'pending',
+        createdAt: '2024-01-05',
+        updatedAt: '2024-01-19',
+      },
+      {
+        id: '4',
+        name: 'Stainless Steel Water Bottle',
+        description: '1L insulated bottle, keeps drinks cold for 24hrs',
+        price: 599,
+        stock: 0,
+        category: 'Home & Kitchen',
+        image: 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=400',
+        platforms: ['amazon', 'flipkart'],
+        syncStatus: 'error',
+        createdAt: '2024-01-08',
+        updatedAt: '2024-01-17',
+      },
+      {
+        id: '5',
+        name: 'Portable Power Bank 20000mAh',
+        description: 'Fast charging with USB-C and dual USB-A ports',
+        price: 1499,
+        stock: 28,
+        category: 'Electronics',
+        image: 'https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=400',
+        platforms: ['amazon', 'flipkart', 'shopify'],
+        syncStatus: 'synced',
+        createdAt: '2024-01-12',
+        updatedAt: '2024-01-20',
+      },
+      {
+        id: '6',
+        name: 'Leather Wallet',
+        description: 'Genuine leather bifold wallet with RFID protection',
+        price: 1299,
+        stock: 8,
+        category: 'Accessories',
+        image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?w=400',
+        platforms: ['amazon', 'shopify'],
+        syncStatus: 'synced',
+        createdAt: '2024-01-14',
+        updatedAt: '2024-01-19',
+      },
+    ];
+
+    const initialMessages = [
+      {
+        id: '1',
+        platform: 'amazon',
+        customerName: 'Rahul Sharma',
+        customerEmail: 'rahul.s@email.com',
+        subject: 'Delivery inquiry',
+        content: 'Hi, I ordered the Bluetooth headphones 3 days ago. When will it be delivered? I need it urgently for a trip next week. Please update me on the shipping status.',
+        timestamp: '2024-01-20T10:30:00',
+        read: false,
+        productId: '1',
+      },
+      {
+        id: '2',
+        platform: 'amazon',
+        customerName: 'Priya Patel',
+        customerEmail: 'priya.p@email.com',
+        subject: 'Product warranty',
+        content: 'What is the warranty period for the Smart Fitness Watch? Does it cover water damage? Also, is there an extended warranty option available?',
+        timestamp: '2024-01-20T09:15:00',
+        read: false,
+        productId: '2',
+      },
+      {
+        id: '3',
+        platform: 'flipkart',
+        customerName: 'Amit Kumar',
+        customerEmail: 'amit.k@email.com',
+        subject: 'Size exchange',
+        content: 'I received the T-shirt but need a larger size. Can I exchange it? The quality is great but the fit is too tight for me.',
+        timestamp: '2024-01-19T16:45:00',
+        read: false,
+        productId: '3',
+      },
+      {
+        id: '4',
+        platform: 'flipkart',
+        customerName: 'Sneha Reddy',
+        customerEmail: 'sneha.r@email.com',
+        subject: 'Bulk order inquiry',
+        content: 'I want to order 50 water bottles for my office. Any discount available for bulk orders? Please share the corporate pricing if available.',
+        timestamp: '2024-01-19T14:20:00',
+        read: true,
+        productId: '4',
+      },
+      {
+        id: '5',
+        platform: 'shopify',
+        customerName: 'John Doe',
+        customerEmail: 'john.d@email.com',
+        subject: 'Return request',
+        content: 'The power bank I received is not charging properly. It stops charging at 50%. Please help me process a return or replacement.',
+        timestamp: '2024-01-20T08:00:00',
+        read: false,
+        productId: '5',
+      },
+      {
+        id: '6',
+        platform: 'amazon',
+        customerName: 'Meera Singh',
+        customerEmail: 'meera.s@email.com',
+        subject: 'Color availability',
+        content: 'Is the leather wallet available in brown color? The black one looks great but I prefer brown for my daily use.',
+        timestamp: '2024-01-19T11:30:00',
+        read: false,
+        productId: '6',
+      },
+      {
+        id: '7',
+        platform: 'shopify',
+        customerName: 'Alex Johnson',
+        customerEmail: 'alex.j@email.com',
+        subject: 'International shipping',
+        content: 'Do you ship to the UK? What are the shipping charges and estimated delivery time? I am interested in ordering multiple items.',
+        timestamp: '2024-01-18T20:15:00',
+        read: true,
+      },
+    ];
+
+    const categories = ['Electronics', 'Fashion', 'Home & Kitchen', 'Accessories', 'Beauty', 'Sports', 'Books', 'Toys'];
+
+    const platformDetails = {
+      amazon: { description: "Sell to millions of customers on the world's largest online marketplace.", features: ['FBA Integration', 'Prime Eligible', 'Global Reach'] },
+      flipkart: { description: "India's leading e-commerce platform with massive customer base.", features: ['Quick Delivery', 'EMI Options', 'Pan India Shipping'] },
+      shopify: { description: 'Build and manage your own branded online store.', features: ['Custom Storefront', 'POS Integration', 'Analytics'] },
+      ebay: { description: 'Reach buyers worldwide with auction and fixed-price listings.', features: ['Global Shipping', 'Auction Format', 'Best Offer'] },
+      walmart: { description: "Access Walmart's massive US customer base.", features: ['Free 2-day Shipping', 'In-store Pickup', 'US Market'] },
+    };
+
+    // ==================== STATE ====================
+    let state = {
+      user: JSON.parse(localStorage.getItem('sellerUser')) || null,
+      products: JSON.parse(localStorage.getItem('sellerProducts')) || initialProducts,
+      messages: JSON.parse(localStorage.getItem('sellerMessages')) || initialMessages,
+      platforms: JSON.parse(localStorage.getItem('sellerPlatforms')) || initialPlatforms,
+      currentPage: 'login',
+      productSearch: '',
+      selectedPlatform: null,
+      selectedMessage: null,
+      modalOpen: false,
+      editingProduct: null,
+    };
+
+    // ==================== HELPERS ====================
+    function saveState() {
+      localStorage.setItem('sellerProducts', JSON.stringify(state.products));
+      localStorage.setItem('sellerMessages', JSON.stringify(state.messages));
+      localStorage.setItem('sellerPlatforms', JSON.stringify(state.platforms));
+      if (state.user) {
+        localStorage.setItem('sellerUser', JSON.stringify(state.user));
+      } else {
+        localStorage.removeItem('sellerUser');
+      }
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      const iconName = type === 'success' ? 'check-circle' : 'x-circle';
+      toast.innerHTML = `<i data-lucide="${iconName}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      lucide.createIcons();
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function formatTimeAgo(timestamp) {
+      const now = new Date();
+      const date = new Date(timestamp);
+      const diff = Math.floor((now - date) / 1000);
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+      return `${Math.floor(diff / 86400)}d ago`;
+    }
+
+    function getPlatformById(id) {
+      return state.platforms.find(p => p.id === id);
+    }
+
+    function getUnreadCount() {
+      return state.messages.filter(m => !m.read).length;
+    }
+
+    function getProductCountForPlatform(platformId) {
+      return state.products.filter(p => p.platforms.includes(platformId)).length;
+    }
+
+    // ==================== NAVIGATION ====================
+    const navItems = [
+      { id: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+      { id: 'products', label: 'Products', icon: 'package' },
+      { id: 'inventory', label: 'Inventory', icon: 'boxes' },
+      { id: 'messages', label: 'Messages', icon: 'message-square', badge: true },
+      { id: 'platforms', label: 'Platforms', icon: 'link' },
+      { id: 'analytics', label: 'Analytics', icon: 'trending-up' },
+      { id: 'settings', label: 'Settings', icon: 'settings' },
+    ];
+
+    function navigate(page) {
+      state.currentPage = page;
+      state.selectedPlatform = null;
+      state.selectedMessage = null;
+      render();
+    }
+
+    // ==================== RENDER FUNCTIONS ====================
+    function renderSidebar() {
+      const unreadCount = getUnreadCount();
+      return `
+        <aside class="sidebar">
+          <div class="sidebar-header">
+            <div class="sidebar-logo">
+              <i data-lucide="package"></i>
+            </div>
+            <span class="sidebar-brand">SyncSeller</span>
+          </div>
+          <nav class="sidebar-nav">
+            ${navItems.map(item => `
+              <button class="nav-item ${state.currentPage === item.id ? 'active' : ''}" onclick="navigate('${item.id}')">
+                <i data-lucide="${item.icon}"></i>
+                ${item.label}
+                ${item.badge && unreadCount > 0 ? `<span class="nav-badge">${unreadCount}</span>` : ''}
+              </button>
+            `).join('')}
+          </nav>
+          <div class="sidebar-footer">
+            <div class="user-card">
+              <div class="user-avatar">${state.user?.name?.charAt(0).toUpperCase() || 'U'}</div>
+              <div class="user-info">
+                <div class="user-name">${state.user?.name || 'User'}</div>
+                <div class="user-business">${state.user?.businessName || 'Business'}</div>
+              </div>
+              <button class="logout-btn" onclick="logout()" title="Logout">
+                <i data-lucide="log-out"></i>
+              </button>
+            </div>
+          </div>
+        </aside>
+      `;
+    }
+
+    function renderPageHeader(title, subtitle) {
+      return `
+        <div class="page-header animate-fade-in">
+          <h1 class="page-title">${title}</h1>
+          <p class="page-subtitle">${subtitle}</p>
+        </div>
+      `;
+    }
+
+    // ==================== LOGIN PAGE ====================
+    function renderLoginPage() {
+      return `
+        <div class="login-container">
+          <div class="login-branding">
+            <div class="flex items-center gap-3">
+              <div class="sidebar-logo">
+                <i data-lucide="package"></i>
+              </div>
+              <span class="sidebar-brand" style="color: var(--sidebar-fg); font-size: 22px;">SyncSeller</span>
+            </div>
+            <div>
+              <h1>Manage all your<br><span>e-commerce platforms</span><br>in one place</h1>
+              <p>Sync products, track inventory, and manage customer messages across Amazon, Flipkart, Shopify and more.</p>
+              <div class="platform-icons">
+                <div class="platform-icon animate-fade-in" style="animation-delay: 0ms;">🛒</div>
+                <div class="platform-icon animate-fade-in" style="animation-delay: 100ms;">🛍️</div>
+                <div class="platform-icon animate-fade-in" style="animation-delay: 200ms;">🏪</div>
+                <div class="platform-icon animate-fade-in" style="animation-delay: 300ms;">🏷️</div>
+              </div>
+            </div>
+            <p style="font-size: 14px; color: rgba(248,250,252,0.5);">© 2024 SyncSeller. All rights reserved.</p>
+          </div>
+          <div class="login-form-container">
+            <form class="login-form animate-slide-up" onsubmit="handleLogin(event)">
+              <h2>Welcome back</h2>
+              <p>Sign in to your seller dashboard</p>
+              <div class="form-group">
+                <label class="label" for="loginEmail">Email address</label>
+                <div class="input-icon">
+                  <span class="icon-left"><i data-lucide="mail"></i></span>
+                  <input type="email" id="loginEmail" class="input" placeholder="Enter your email" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label" for="loginPassword">Password</label>
+                <div class="input-icon">
+                  <span class="icon-left"><i data-lucide="lock"></i></span>
+                  <input type="password" id="loginPassword" class="input" placeholder="Enter your password" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary w-full" style="height: 48px; font-size: 15px;">
+                Sign in
+                <i data-lucide="arrow-right"></i>
+              </button>
+              <div class="divider">
+                <span>Or continue with</span>
+              </div>
+              <button type="button" class="btn btn-outline w-full" onclick="handleDemoLogin()" style="height: 48px;">
+                <i data-lucide="rocket"></i>
+                Try Demo Account
+              </button>
+              <p class="text-center text-sm text-muted mt-4">
+                Demo credentials: <strong>demo@seller.com</strong> / <strong>demo123</strong>
+              </p>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+      
+      if (password === 'demo123') {
+        state.user = {
+          id: '1',
+          email,
+          name: email.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase()),
+          businessName: 'My Seller Store',
+        };
+        saveState();
+        state.currentPage = 'dashboard';
+        showToast('Welcome back!');
+        render();
+      } else {
+        showToast('Invalid credentials. Use password: demo123', 'error');
+      }
+    }
+
+    function handleDemoLogin() {
+      state.user = {
+        id: '1',
+        email: 'demo@seller.com',
+        name: 'Demo User',
+        businessName: 'My Seller Store',
+      };
+      saveState();
+      state.currentPage = 'dashboard';
+      showToast('Welcome to the demo!');
+      render();
+    }
+
+    function logout() {
+      state.user = null;
+      state.currentPage = 'login';
+      saveState();
+      render();
+    }
+
+    // ==================== DASHBOARD PAGE ====================
+    function renderDashboardPage() {
+      const connectedPlatforms = state.platforms.filter(p => p.connected);
+      const unreadMessages = state.messages.filter(m => !m.read).length;
+      const lowStockProducts = state.products.filter(p => p.stock <= 10).length;
+      const syncedCount = state.products.filter(p => p.syncStatus === 'synced').length;
+      const pendingCount = state.products.filter(p => p.syncStatus === 'pending').length;
+      const errorCount = state.products.filter(p => p.syncStatus === 'error').length;
+
+      return `
+        ${renderPageHeader('Dashboard', 'Overview of your multi-platform selling performance')}
+        
+        <!-- Stats Grid -->
+        <div class="grid grid-6 gap-4 mb-8">
+          <div class="card stat-card variant-primary animate-slide-up" style="animation-delay: 0ms;">
+            <div>
+              <p class="stat-label">Total Products</p>
+              <p class="stat-value">${state.products.length}</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +12% from last week</div>
+            </div>
+            <div class="stat-icon primary"><i data-lucide="package"></i></div>
+          </div>
+          <div class="card stat-card variant-success animate-slide-up" style="animation-delay: 50ms;">
+            <div>
+              <p class="stat-label">Connected Platforms</p>
+              <p class="stat-value">${connectedPlatforms.length}</p>
+            </div>
+            <div class="stat-icon success"><i data-lucide="link"></i></div>
+          </div>
+          <div class="card stat-card ${lowStockProducts > 0 ? 'variant-warning' : ''} animate-slide-up" style="animation-delay: 100ms;">
+            <div>
+              <p class="stat-label">Low Stock Alerts</p>
+              <p class="stat-value">${lowStockProducts}</p>
+            </div>
+            <div class="stat-icon warning"><i data-lucide="alert-triangle"></i></div>
+          </div>
+          <div class="card stat-card ${unreadMessages > 0 ? 'variant-danger' : ''} animate-slide-up" style="animation-delay: 150ms;">
+            <div>
+              <p class="stat-label">Unread Messages</p>
+              <p class="stat-value">${unreadMessages}</p>
+            </div>
+            <div class="stat-icon danger"><i data-lucide="message-square"></i></div>
+          </div>
+          <div class="card stat-card variant-success animate-slide-up" style="animation-delay: 200ms;">
+            <div>
+              <p class="stat-label">Total Revenue</p>
+              <p class="stat-value">₹2,45,680</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +8% from last week</div>
+            </div>
+            <div class="stat-icon success"><i data-lucide="indian-rupee"></i></div>
+          </div>
+          <div class="card stat-card variant-primary animate-slide-up" style="animation-delay: 250ms;">
+            <div>
+              <p class="stat-label">Recent Orders</p>
+              <p class="stat-value">42</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +5% from last week</div>
+            </div>
+            <div class="stat-icon primary"><i data-lucide="shopping-cart"></i></div>
+          </div>
+        </div>
+
+        <div class="grid grid-3 gap-6">
+          <!-- Platform Overview -->
+          <div class="card" style="grid-column: span 2;">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">Platform Overview</h3>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('platforms')">View all <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="grid grid-3 gap-4">
+              ${state.platforms.map((platform, i) => `
+                <div class="card animate-slide-up" style="animation-delay: ${i * 100}ms; padding: 16px; ${platform.connected ? 'border-color: hsla(152, 76%, 40%, 0.3); background: hsla(152, 76%, 40%, 0.02);' : ''}">
+                  <div class="flex items-center gap-3 mb-3">
+                    <span style="font-size: 36px;">${platform.icon}</span>
+                    <div>
+                      <p class="font-semibold">${platform.name}</p>
+                      <p class="text-sm flex items-center gap-1 ${platform.connected ? 'text-success' : 'text-muted'}">
+                        <i data-lucide="${platform.connected ? 'check-circle' : 'circle'}"></i>
+                        ${platform.connected ? 'Connected' : 'Not Connected'}
+                      </p>
+                    </div>
+                  </div>
+                  ${platform.connected ? `<p class="text-sm text-muted">${getProductCountForPlatform(platform.id)} products listed</p>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Low Stock Alerts -->
+          <div class="card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">Low Stock Alerts</h3>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('inventory')">View all <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="flex flex-col gap-3">
+              ${state.products.filter(p => p.stock <= 10).slice(0, 4).map(product => `
+                <div class="flex items-center gap-3 p-3 rounded-lg animate-slide-up" style="background: ${product.stock === 0 ? 'hsla(0, 84%, 60%, 0.08)' : 'hsla(38, 92%, 50%, 0.08)'};">
+                  <img src="${product.image}" alt="${product.name}" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover;">
+                  <div class="flex-1 min-w-0">
+                    <p class="font-medium truncate">${product.name}</p>
+                    <p class="text-sm flex items-center gap-1 ${product.stock === 0 ? 'text-danger' : 'text-warning'}">
+                      <i data-lucide="${product.stock === 0 ? 'x-circle' : 'alert-triangle'}"></i>
+                      ${product.stock === 0 ? 'Out of stock' : product.stock + ' left'}
+                    </p>
+                  </div>
+                </div>
+              `).join('') || '<div class="empty-state"><div class="empty-state-icon"><i data-lucide="check-circle"></i></div><p class="text-sm">All products in stock</p></div>'}
+            </div>
+          </div>
+        </div>
+
+        <!-- Sync Status & Recent Messages -->
+        <div class="grid grid-2 gap-6 mt-8">
+          <div class="card">
+            <h3 class="font-semibold text-lg mb-4">Product Sync Status</h3>
+            <div class="grid grid-3 gap-4">
+              <div class="p-4 rounded-xl text-center" style="background: hsla(152, 76%, 40%, 0.1); border: 1px solid hsla(152, 76%, 40%, 0.2);">
+                <p class="text-3xl font-bold text-success">${syncedCount}</p>
+                <p class="text-sm text-muted mt-1 flex items-center justify-center gap-1"><i data-lucide="check-circle"></i> Synced</p>
+              </div>
+              <div class="p-4 rounded-xl text-center" style="background: hsla(38, 92%, 50%, 0.1); border: 1px solid hsla(38, 92%, 50%, 0.2);">
+                <p class="text-3xl font-bold text-warning">${pendingCount}</p>
+                <p class="text-sm text-muted mt-1 flex items-center justify-center gap-1"><i data-lucide="clock"></i> Pending</p>
+              </div>
+              <div class="p-4 rounded-xl text-center" style="background: hsla(0, 84%, 60%, 0.1); border: 1px solid hsla(0, 84%, 60%, 0.2);">
+                <p class="text-3xl font-bold text-danger">${errorCount}</p>
+                <p class="text-sm text-muted mt-1 flex items-center justify-center gap-1"><i data-lucide="x-circle"></i> Failed</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-semibold text-lg">Recent Messages</h3>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('messages')">View all <i data-lucide="arrow-right"></i></button>
+            </div>
+            <div class="flex flex-col gap-3">
+              ${state.messages.filter(m => !m.read).slice(0, 3).map(message => {
+                const platform = getPlatformById(message.platform);
+                return `
+                  <div class="flex items-start gap-3 p-3 rounded-lg" style="border: 1px solid var(--border);">
+                    <span style="font-size: 24px;">${platform?.icon || '📩'}</span>
+                    <div class="flex-1 min-w-0">
+                      <p class="font-medium truncate">${message.customerName}</p>
+                      <p class="text-xs text-muted truncate">${message.subject}</p>
+                    </div>
+                    <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 6px var(--primary);" class="animate-pulse"></span>
+                  </div>
+                `;
+              }).join('') || '<div class="empty-state"><div class="empty-state-icon"><i data-lucide="mail-check"></i></div><p class="text-sm">No unread messages</p></div>'}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== PRODUCTS PAGE ====================
+    function renderProductsPage() {
+      const filteredProducts = state.products.filter(p =>
+        p.name.toLowerCase().includes(state.productSearch.toLowerCase()) ||
+        p.category.toLowerCase().includes(state.productSearch.toLowerCase())
+      );
+
+      return `
+        ${renderPageHeader('Products', 'Manage and sync your products across all platforms')}
+        
+        <div class="flex justify-between items-center mb-6 gap-4 flex-wrap">
+          <div class="input-icon" style="max-width: 400px; flex: 1; min-width: 250px;">
+            <span class="icon-left"><i data-lucide="search"></i></span>
+            <input type="text" class="input" placeholder="Search products..." value="${state.productSearch}" oninput="updateProductSearch(this.value)">
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()">
+            <i data-lucide="plus"></i> Add Product
+          </button>
+        </div>
+
+        <div class="grid grid-4 gap-4">
+          ${filteredProducts.map((product, i) => `
+            <div class="product-card animate-slide-up" style="animation-delay: ${i * 50}ms;">
+              <div class="product-image">
+                <img src="${product.image}" alt="${product.name}">
+              </div>
+              <div class="product-content">
+                <div class="product-header">
+                  <div style="flex: 1; min-width: 0;">
+                    <p class="product-name">${product.name}</p>
+                    <p class="product-category">${product.category}</p>
+                  </div>
+                  <span class="badge badge-${product.syncStatus === 'synced' ? 'success' : product.syncStatus === 'pending' ? 'warning' : 'danger'}">
+                    <i data-lucide="${product.syncStatus === 'synced' ? 'check-circle' : product.syncStatus === 'pending' ? 'clock' : 'x-circle'}"></i>
+                  </span>
+                </div>
+                <div class="flex justify-between items-center">
+                  <span class="product-price">₹${product.price.toLocaleString()}</span>
+                  <span class="product-stock ${product.stock === 0 ? 'out' : product.stock <= 10 ? 'low' : 'ok'}">
+                    ${product.stock === 0 ? 'Out of stock' : product.stock + ' in stock'}
+                  </span>
+                </div>
+                <div class="product-platforms">
+                  ${product.platforms.map(pId => {
+                    const p = getPlatformById(pId);
+                    return p ? `<span title="${p.name}">${p.icon}</span>` : '';
+                  }).join('')}
+                </div>
+                <div class="product-actions">
+                  <button class="btn btn-outline btn-sm flex-1" onclick="editProduct('${product.id}')">
+                    <i data-lucide="pencil"></i> Edit
+                  </button>
+                  <button class="btn btn-outline btn-sm" onclick="deleteProduct('${product.id}')" style="color: var(--destructive);">
+                    <i data-lucide="trash-2"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${filteredProducts.length === 0 ? `
+          <div class="empty-state mt-8">
+            <div class="empty-state-icon"><i data-lucide="search"></i></div>
+            <h3>No products found</h3>
+            <p class="text-sm">${state.productSearch ? 'Try a different search term' : 'Add your first product to get started'}</p>
+          </div>
+        ` : ''}
+
+        ${renderProductModal()}
+      `;
+    }
+
+    function updateProductSearch(value) {
+      state.productSearch = value;
+      render();
+    }
+
+    function renderProductModal() {
+      const product = state.editingProduct || {};
+      const isEditing = !!state.editingProduct;
+      const connectedPlatforms = state.platforms.filter(p => p.connected);
+
+      return `
+        <div class="modal-overlay ${state.modalOpen ? 'active' : ''}" onclick="closeProductModal()">
+          <div class="modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+              <h3 class="modal-title">${isEditing ? 'Edit Product' : 'Add New Product'}</h3>
+              <p class="modal-description">${isEditing ? 'Update product details and sync across platforms' : 'Add a new product to your inventory'}</p>
+            </div>
+            <form onsubmit="handleProductSubmit(event)">
+              <div class="form-group">
+                <label class="label">Product Name</label>
+                <input type="text" class="input" id="productName" value="${product.name || ''}" placeholder="Enter product name" required>
+              </div>
+              <div class="form-group">
+                <label class="label">Description</label>
+                <textarea class="textarea input" id="productDesc" rows="3" placeholder="Enter product description">${product.description || ''}</textarea>
+              </div>
+              <div class="grid grid-2 gap-4">
+                <div class="form-group">
+                  <label class="label">Price (₹)</label>
+                  <input type="number" class="input" id="productPrice" value="${product.price || ''}" placeholder="0" required>
+                </div>
+                <div class="form-group">
+                  <label class="label">Stock Quantity</label>
+                  <input type="number" class="input" id="productStock" value="${product.stock || ''}" placeholder="0" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="label">Category</label>
+                <select class="select input" id="productCategory" required>
+                  <option value="">Select a category</option>
+                  ${categories.map(cat => `<option value="${cat}" ${product.category === cat ? 'selected' : ''}>${cat}</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="label">Image URL</label>
+                <input type="url" class="input" id="productImage" value="${product.image || ''}" placeholder="https://...">
+              </div>
+              <div class="form-group">
+                <label class="label mb-3">Publish to Platforms</label>
+                <div class="grid grid-2 gap-2">
+                  ${connectedPlatforms.map(platform => {
+                    const isSelected = product.platforms?.includes(platform.id);
+                    return `
+                      <div class="checkbox-wrapper ${isSelected ? 'checked' : ''}" onclick="togglePlatformCheck(this, '${platform.id}')">
+                        <div class="checkbox"><i data-lucide="check"></i></div>
+                        <span style="font-size: 22px;">${platform.icon}</span>
+                        <span class="font-medium">${platform.name}</span>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+                <input type="hidden" id="productPlatforms" value="${product.platforms?.join(',') || connectedPlatforms.map(p => p.id).join(',')}">
+              </div>
+              <div class="flex gap-3 mt-6">
+                <button type="button" class="btn btn-outline flex-1" onclick="closeProductModal()">Cancel</button>
+                <button type="submit" class="btn btn-primary flex-1">
+                  <i data-lucide="${isEditing ? 'save' : 'plus'}"></i>
+                  ${isEditing ? 'Update Product' : 'Add Product'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePlatformCheck(el, platformId) {
+      el.classList.toggle('checked');
+      const input = document.getElementById('productPlatforms');
+      let platforms = input.value ? input.value.split(',') : [];
+      if (el.classList.contains('checked')) {
+        if (!platforms.includes(platformId)) platforms.push(platformId);
+      } else {
+        platforms = platforms.filter(p => p !== platformId);
+      }
+      input.value = platforms.join(',');
+      lucide.createIcons();
+    }
+
+    function openProductModal(product = null) {
+      state.editingProduct = product;
+      state.modalOpen = true;
+      render();
+    }
+
+    function closeProductModal() {
+      state.modalOpen = false;
+      state.editingProduct = null;
+      render();
+    }
+
+    function editProduct(productId) {
+      const product = state.products.find(p => p.id === productId);
+      if (product) openProductModal(product);
+    }
+
+    function deleteProduct(productId) {
+      if (confirm('Are you sure you want to delete this product?')) {
+        state.products = state.products.filter(p => p.id !== productId);
+        saveState();
+        showToast('Product deleted');
+        render();
+      }
+    }
+
+    function handleProductSubmit(e) {
+      e.preventDefault();
+      const productData = {
+        name: document.getElementById('productName').value,
+        description: document.getElementById('productDesc').value,
+        price: parseFloat(document.getElementById('productPrice').value),
+        stock: parseInt(document.getElementById('productStock').value),
+        category: document.getElementById('productCategory').value,
+        image: document.getElementById('productImage').value || 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400',
+        platforms: document.getElementById('productPlatforms').value.split(',').filter(Boolean),
+      };
+
+      if (state.editingProduct) {
+        state.products = state.products.map(p =>
+          p.id === state.editingProduct.id
+            ? { ...p, ...productData, updatedAt: new Date().toISOString().split('T')[0], syncStatus: 'pending' }
+            : p
+        );
+        showToast('Product updated and queued for sync');
+      } else {
+        state.products.push({
+          id: Date.now().toString(),
+          ...productData,
+          createdAt: new Date().toISOString().split('T')[0],
+          updatedAt: new Date().toISOString().split('T')[0],
+          syncStatus: 'pending',
+        });
+        showToast('Product added and queued for sync');
+      }
+
+      saveState();
+      closeProductModal();
+    }
+
+    // ==================== INVENTORY PAGE ====================
+    function renderInventoryPage() {
+      const sortedProducts = [...state.products].sort((a, b) => a.stock - b.stock);
+      const stats = {
+        total: state.products.length,
+        outOfStock: state.products.filter(p => p.stock === 0).length,
+        lowStock: state.products.filter(p => p.stock > 0 && p.stock <= 10).length,
+        healthy: state.products.filter(p => p.stock > 10).length,
+      };
+
+      return `
+        ${renderPageHeader('Inventory', 'Monitor stock levels and manage inventory alerts')}
+        
+        <div class="grid grid-4 gap-4 mb-8">
+          <div class="card stat-card variant-primary animate-slide-up">
+            <div class="stat-icon primary"><i data-lucide="package"></i></div>
+            <div>
+              <p class="text-2xl font-bold">${stats.total}</p>
+              <p class="text-sm text-muted">Total Products</p>
+            </div>
+          </div>
+          <div class="card stat-card variant-danger animate-slide-up" style="animation-delay: 50ms;">
+            <div class="stat-icon danger"><i data-lucide="x-circle"></i></div>
+            <div>
+              <p class="text-2xl font-bold text-danger">${stats.outOfStock}</p>
+              <p class="text-sm text-muted">Out of Stock</p>
+            </div>
+          </div>
+          <div class="card stat-card variant-warning animate-slide-up" style="animation-delay: 100ms;">
+            <div class="stat-icon warning"><i data-lucide="alert-triangle"></i></div>
+            <div>
+              <p class="text-2xl font-bold text-warning">${stats.lowStock}</p>
+              <p class="text-sm text-muted">Low Stock</p>
+            </div>
+          </div>
+          <div class="card stat-card variant-success animate-slide-up" style="animation-delay: 150ms;">
+            <div class="stat-icon success"><i data-lucide="check-circle"></i></div>
+            <div>
+              <p class="text-2xl font-bold text-success">${stats.healthy}</p>
+              <p class="text-sm text-muted">Healthy Stock</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden animate-fade-in" style="padding: 0;">
+          <div class="table-container">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Platforms</th>
+                  <th>Stock Level</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sortedProducts.map((product, i) => {
+                  const stockClass = product.stock === 0 ? 'danger' : product.stock <= 10 ? 'warning' : 'success';
+                  const statusLabel = product.stock === 0 ? 'Out of Stock' : product.stock <= 10 ? 'Low Stock' : 'In Stock';
+                  const progressWidth = Math.min((product.stock / 100) * 100, 100);
+                  return `
+                    <tr class="animate-fade-in" style="animation-delay: ${i * 30}ms;">
+                      <td>
+                        <div class="flex items-center gap-3">
+                          <img src="${product.image}" alt="${product.name}" style="width: 48px; height: 48px; border-radius: 8px; object-fit: cover;">
+                          <div>
+                            <p class="font-medium">${product.name}</p>
+                            <p class="text-sm text-muted">₹${product.price.toLocaleString()}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="text-muted">${product.category}</td>
+                      <td>
+                        <div class="flex gap-1">
+                          ${product.platforms.map(pId => {
+                            const p = getPlatformById(pId);
+                            return p ? `<span title="${p.name}" style="font-size: 20px;">${p.icon}</span>` : '';
+                          }).join('')}
+                        </div>
+                      </td>
+                      <td>
+                        <div style="width: 160px;">
+                          <p class="text-sm font-medium text-${stockClass} mb-1">${product.stock} units</p>
+                          <div class="progress">
+                            <div class="progress-bar ${stockClass}" style="width: ${progressWidth}%;"></div>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <span class="badge badge-${stockClass}">
+                          <i data-lucide="${product.stock === 0 ? 'x-circle' : product.stock <= 10 ? 'alert-triangle' : 'check-circle'}"></i>
+                          ${statusLabel}
+                        </span>
+                      </td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== MESSAGES PAGE ====================
+    function renderMessagesPage() {
+      const connectedPlatforms = state.platforms.filter(p => p.connected);
+      const getMessagesByPlatform = (platformId) => state.messages.filter(m => m.platform === platformId);
+      const getUnreadCountByPlatform = (platformId) => state.messages.filter(m => m.platform === platformId && !m.read).length;
+
+      const currentMessages = state.selectedPlatform
+        ? getMessagesByPlatform(state.selectedPlatform).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+        : [];
+
+      const selectedMessageData = state.selectedMessage ? state.messages.find(m => m.id === state.selectedMessage) : null;
+
+      return `
+        ${renderPageHeader('Messages', 'Unified inbox for all your platform messages')}
+        
+        <div class="messages-container">
+          <div class="messages-platforms">
+            <h3>Platforms</h3>
+            ${connectedPlatforms.map((platform, i) => {
+              const unreadCount = getUnreadCountByPlatform(platform.id);
+              const totalCount = getMessagesByPlatform(platform.id).length;
+              return `
+                <button class="message-platform-btn ${state.selectedPlatform === platform.id ? 'active' : ''} animate-slide-up" style="animation-delay: ${i * 100}ms;" onclick="selectPlatform('${platform.id}')">
+                  <span class="message-platform-icon">${platform.icon}</span>
+                  <div class="flex-1 min-w-0">
+                    <p class="message-platform-name">${platform.name}</p>
+                    <p class="message-platform-count">${totalCount} messages</p>
+                  </div>
+                  ${unreadCount > 0 ? `<span class="message-platform-badge">${unreadCount}</span>` : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="messages-content">
+            ${!state.selectedPlatform ? `
+              <div class="flex-1 card flex items-center justify-center">
+                <div class="empty-state">
+                  <div class="empty-state-icon"><i data-lucide="mail"></i></div>
+                  <h3>Select a Platform</h3>
+                  <p class="text-sm">Choose a platform to view messages</p>
+                </div>
+              </div>
+            ` : `
+              <div class="messages-list">
+                <div class="messages-list-header flex items-center gap-2">
+                  <span style="font-size: 20px;">${getPlatformById(state.selectedPlatform)?.icon}</span>
+                  ${getPlatformById(state.selectedPlatform)?.name} Messages
+                </div>
+                <div class="messages-list-content">
+                  ${currentMessages.length === 0 ? `
+                    <div class="empty-state">
+                      <div class="empty-state-icon"><i data-lucide="inbox"></i></div>
+                      <p class="text-sm">No messages yet</p>
+                    </div>
+                  ` : currentMessages.map((message, i) => `
+                    <div class="message-item ${state.selectedMessage === message.id ? 'active' : ''} ${!message.read ? 'unread' : ''} animate-fade-in" style="animation-delay: ${i * 30}ms;" onclick="selectMessage('${message.id}')">
+                      <div class="message-item-header">
+                        <span class="message-sender">
+                          ${!message.read ? '<span class="message-unread-dot"></span>' : ''}
+                          ${message.customerName}
+                        </span>
+                        <span class="message-time">${formatTimeAgo(message.timestamp)}</span>
+                      </div>
+                      <p class="message-subject">${message.subject}</p>
+                      <p class="message-preview">${message.content}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="message-detail">
+                ${!selectedMessageData ? `
+                  <div class="flex-1 flex items-center justify-center">
+                    <div class="empty-state">
+                      <div class="empty-state-icon"><i data-lucide="mouse-pointer-click"></i></div>
+                      <h3>Select a Message</h3>
+                      <p class="text-sm">Choose a message to view details</p>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="message-detail-header">
+                    <h3 class="message-detail-subject">${selectedMessageData.subject}</h3>
+                    <div class="message-detail-meta">
+                      <span class="message-detail-sender">${selectedMessageData.customerName}</span>
+                      <span>•</span>
+                      <span>${selectedMessageData.customerEmail}</span>
+                    </div>
+                    ${selectedMessageData.productId ? `
+                      <p class="text-sm mt-2 flex items-center gap-1">
+                        <i data-lucide="package" style="width: 14px; height: 14px;"></i>
+                        <span class="text-primary">${state.products.find(p => p.id === selectedMessageData.productId)?.name || 'Product'}</span>
+                      </p>
+                    ` : ''}
+                  </div>
+                  <div class="message-detail-body">
+                    <p>${selectedMessageData.content}</p>
+                  </div>
+                  <div class="message-detail-footer">
+                    <div class="message-reply">
+                      <textarea class="textarea input" placeholder="Type your reply..." rows="3" id="messageReply"></textarea>
+                      <div class="flex justify-end">
+                        <button class="btn btn-primary" onclick="sendReply()">
+                          <i data-lucide="send"></i> Send Reply
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function selectPlatform(platformId) {
+      state.selectedPlatform = platformId;
+      state.selectedMessage = null;
+      render();
+    }
+
+    function selectMessage(messageId) {
+      state.selectedMessage = messageId;
+      state.messages = state.messages.map(m => m.id === messageId ? { ...m, read: true } : m);
+      saveState();
+      render();
+    }
+
+    function sendReply() {
+      const reply = document.getElementById('messageReply').value;
+      if (!reply.trim()) return;
+      showToast('Reply sent successfully!');
+      document.getElementById('messageReply').value = '';
+    }
+
+    // ==================== PLATFORMS PAGE ====================
+    function renderPlatformsPage() {
+      return `
+        ${renderPageHeader('Platforms', 'Connect and manage your e-commerce platform integrations')}
+        
+        <div class="grid grid-3 gap-4 mb-8">
+          <div class="card stat-card variant-success animate-slide-up">
+            <div class="stat-icon success"><i data-lucide="link"></i></div>
+            <div>
+              <p class="text-2xl font-bold">${state.platforms.filter(p => p.connected).length}</p>
+              <p class="text-sm text-muted">Connected Platforms</p>
+            </div>
+          </div>
+          <div class="card stat-card animate-slide-up" style="animation-delay: 50ms;">
+            <div class="stat-icon" style="background: var(--muted);"><i data-lucide="unlink"></i></div>
+            <div>
+              <p class="text-2xl font-bold">${state.platforms.filter(p => !p.connected).length}</p>
+              <p class="text-sm text-muted">Available to Connect</p>
+            </div>
+          </div>
+          <div class="card stat-card variant-primary animate-slide-up" style="animation-delay: 100ms;">
+            <div class="stat-icon primary"><i data-lucide="globe"></i></div>
+            <div>
+              <p class="text-2xl font-bold">${state.platforms.length}</p>
+              <p class="text-sm text-muted">Total Integrations</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-3 gap-6">
+          ${state.platforms.map((platform, i) => {
+            const details = platformDetails[platform.id];
+            const productCount = getProductCountForPlatform(platform.id);
+            return `
+              <div class="platform-card ${platform.connected ? 'connected' : ''} animate-slide-up" style="animation-delay: ${i * 100}ms;">
+                <div class="platform-card-header">
+                  <div class="platform-info">
+                    <span class="platform-icon-large">${platform.icon}</span>
+                    <div>
+                      <h3 class="platform-name">${platform.name}</h3>
+                      <div class="platform-status ${platform.connected ? 'connected' : 'disconnected'}">
+                        <i data-lucide="${platform.connected ? 'check-circle' : 'circle'}"></i>
+                        ${platform.connected ? 'Connected' : 'Not Connected'}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="switch ${platform.connected ? 'active' : ''}" onclick="togglePlatformConnection('${platform.id}')"></div>
+                </div>
+                <div class="platform-card-content">
+                  <p class="platform-description">${details?.description || ''}</p>
+                  <div class="platform-features">
+                    ${(details?.features || []).map(f => `<span class="platform-feature">${f}</span>`).join('')}
+                  </div>
+                  ${platform.connected ? `
+                    <div class="platform-stats">
+                      <div class="platform-stat-row">
+                        <span class="text-muted">Products Listed</span>
+                        <span class="font-semibold">${productCount}</span>
+                      </div>
+                      <div class="platform-stat-row">
+                        <span class="text-muted">Sync Status</span>
+                        <span class="flex items-center gap-1 text-success font-medium">
+                          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);" class="animate-pulse"></span>
+                          Active
+                        </span>
+                      </div>
+                    </div>
+                  ` : ''}
+                  <div class="platform-actions">
+                    ${platform.connected ? `
+                      <button class="btn btn-outline btn-sm flex-1"><i data-lucide="settings"></i> Settings</button>
+                      <button class="btn btn-outline btn-sm flex-1"><i data-lucide="external-link"></i> Open</button>
+                    ` : `
+                      <button class="btn btn-primary w-full" onclick="togglePlatformConnection('${platform.id}')">
+                        <i data-lucide="link"></i> Connect ${platform.name}
+                      </button>
+                    `}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+
+        <div class="card mt-8 animate-fade-in">
+          <h3 class="font-semibold text-lg mb-6">How Platform Sync Works</h3>
+          <div class="grid grid-3 gap-6">
+            <div class="flex flex-col items-start">
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; box-shadow: var(--shadow-glow);">1</div>
+              <h4 class="font-semibold mt-4">Connect Platform</h4>
+              <p class="text-sm text-muted mt-2">Toggle the switch to connect your seller account from each platform.</p>
+            </div>
+            <div class="flex flex-col items-start">
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; box-shadow: var(--shadow-glow);">2</div>
+              <h4 class="font-semibold mt-4">Upload Products</h4>
+              <p class="text-sm text-muted mt-2">Add your products once and select which platforms to publish them on.</p>
+            </div>
+            <div class="flex flex-col items-start">
+              <div style="width: 44px; height: 44px; border-radius: 12px; background: var(--gradient-primary); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 18px; box-shadow: var(--shadow-glow);">3</div>
+              <h4 class="font-semibold mt-4">Auto-Sync</h4>
+              <p class="text-sm text-muted mt-2">Changes to price, stock, or details are automatically synced across all platforms.</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function togglePlatformConnection(platformId) {
+      const platform = state.platforms.find(p => p.id === platformId);
+      const wasConnected = platform.connected;
+      state.platforms = state.platforms.map(p => p.id === platformId ? { ...p, connected: !p.connected } : p);
+      saveState();
+      showToast(wasConnected ? `Disconnected from ${platform.name}` : `Connected to ${platform.name}!`);
+      render();
+    }
+
+    // ==================== ANALYTICS PAGE ====================
+    function renderAnalyticsPage() {
+      const monthlyData = [
+        { month: 'Jan', revenue: 145000, orders: 28 },
+        { month: 'Feb', revenue: 168000, orders: 35 },
+        { month: 'Mar', revenue: 192000, orders: 42 },
+        { month: 'Apr', revenue: 175000, orders: 38 },
+        { month: 'May', revenue: 210000, orders: 45 },
+        { month: 'Jun', revenue: 245680, orders: 52 },
+      ];
+      const maxRevenue = Math.max(...monthlyData.map(d => d.revenue));
+
+      const topProducts = [...state.products].sort((a, b) => b.price * b.stock - a.price * a.stock).slice(0, 5);
+
+      return `
+        ${renderPageHeader('Analytics', 'Track your sales performance and business insights')}
+
+        <div class="grid grid-4 gap-4 mb-8">
+          <div class="card stat-card variant-success animate-slide-up">
+            <div>
+              <p class="stat-label">Total Revenue</p>
+              <p class="stat-value">₹12,35,680</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +18% from last month</div>
+            </div>
+            <div class="stat-icon success"><i data-lucide="indian-rupee"></i></div>
+          </div>
+          <div class="card stat-card variant-primary animate-slide-up" style="animation-delay: 50ms;">
+            <div>
+              <p class="stat-label">Total Orders</p>
+              <p class="stat-value">240</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +12% from last month</div>
+            </div>
+            <div class="stat-icon primary"><i data-lucide="shopping-bag"></i></div>
+          </div>
+          <div class="card stat-card animate-slide-up" style="animation-delay: 100ms;">
+            <div>
+              <p class="stat-label">Avg Order Value</p>
+              <p class="stat-value">₹5,149</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +5% from last month</div>
+            </div>
+            <div class="stat-icon primary"><i data-lucide="receipt"></i></div>
+          </div>
+          <div class="card stat-card animate-slide-up" style="animation-delay: 150ms;">
+            <div>
+              <p class="stat-label">Conversion Rate</p>
+              <p class="stat-value">3.2%</p>
+              <div class="stat-trend positive"><i data-lucide="trending-up"></i> +0.5% from last month</div>
+            </div>
+            <div class="stat-icon success"><i data-lucide="percent"></i></div>
+          </div>
+        </div>
+
+        <div class="grid grid-2 gap-6">
+          <div class="card animate-fade-in">
+            <h3 class="font-semibold text-lg mb-6">Monthly Revenue</h3>
+            <div class="flex items-end gap-3" style="height: 200px;">
+              ${monthlyData.map((d, i) => `
+                <div class="flex-1 flex flex-col items-center gap-2 animate-slide-up" style="animation-delay: ${i * 100}ms;">
+                  <div style="width: 100%; background: var(--gradient-primary); border-radius: 8px 8px 0 0; height: ${(d.revenue / maxRevenue) * 160}px; min-height: 20px; transition: height 0.5s ease;"></div>
+                  <span class="text-xs text-muted">${d.month}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="card animate-fade-in">
+            <h3 class="font-semibold text-lg mb-4">Top Performing Products</h3>
+            <div class="flex flex-col gap-3">
+              ${topProducts.map((product, i) => `
+                <div class="flex items-center gap-3 p-3 rounded-lg animate-slide-up" style="background: var(--muted); animation-delay: ${i * 50}ms;">
+                  <span class="font-bold text-primary" style="width: 24px;">#${i + 1}</span>
+                  <img src="${product.image}" alt="${product.name}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                  <div class="flex-1 min-w-0">
+                    <p class="font-medium truncate">${product.name}</p>
+                    <p class="text-sm text-muted">${product.stock} in stock</p>
+                  </div>
+                  <span class="font-semibold">₹${product.price.toLocaleString()}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt-6 animate-fade-in">
+          <h3 class="font-semibold text-lg mb-4">Platform Performance</h3>
+          <div class="grid grid-3 gap-6">
+            ${state.platforms.filter(p => p.connected).map((platform, i) => {
+              const productCount = getProductCountForPlatform(platform.id);
+              const revenue = Math.floor(Math.random() * 100000) + 50000;
+              return `
+                <div class="p-4 rounded-xl animate-slide-up" style="background: var(--muted); animation-delay: ${i * 100}ms;">
+                  <div class="flex items-center gap-3 mb-4">
+                    <span style="font-size: 32px;">${platform.icon}</span>
+                    <div>
+                      <p class="font-semibold">${platform.name}</p>
+                      <p class="text-sm text-muted">${productCount} products</p>
+                    </div>
+                  </div>
+                  <div class="flex justify-between items-center">
+                    <div>
+                      <p class="text-2xl font-bold">₹${revenue.toLocaleString()}</p>
+                      <p class="text-sm text-success flex items-center gap-1"><i data-lucide="trending-up"></i> +${Math.floor(Math.random() * 20) + 5}%</p>
+                    </div>
+                    <div class="stat-icon success"><i data-lucide="trending-up"></i></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== SETTINGS PAGE ====================
+    function renderSettingsPage() {
+      return `
+        ${renderPageHeader('Settings', 'Manage your account and application preferences')}
+
+        <div class="grid grid-3 gap-6">
+          <div style="grid-column: span 2;" class="flex flex-col gap-6">
+            <!-- Profile Settings -->
+            <div class="card animate-slide-up">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="stat-icon primary"><i data-lucide="user"></i></div>
+                <div>
+                  <h3 class="font-semibold text-lg">Profile Settings</h3>
+                  <p class="text-sm text-muted">Update your personal information</p>
+                </div>
+              </div>
+              <div class="grid grid-2 gap-4">
+                <div class="form-group">
+                  <label class="label">Full Name</label>
+                  <input type="text" class="input" id="settingsName" value="${state.user?.name || ''}" placeholder="Your name">
+                </div>
+                <div class="form-group">
+                  <label class="label">Email Address</label>
+                  <input type="email" class="input" id="settingsEmail" value="${state.user?.email || ''}" placeholder="your@email.com">
+                </div>
+                <div class="form-group">
+                  <label class="label">Business Name</label>
+                  <input type="text" class="input" id="settingsBusiness" value="${state.user?.businessName || ''}" placeholder="Your business name">
+                </div>
+                <div class="form-group">
+                  <label class="label">Phone Number</label>
+                  <input type="tel" class="input" placeholder="+91 98765 43210">
+                </div>
+              </div>
+              <div class="flex justify-end mt-4">
+                <button class="btn btn-primary" onclick="saveSettings()">
+                  <i data-lucide="save"></i> Save Changes
+                </button>
+              </div>
+            </div>
+
+            <!-- Notification Settings -->
+            <div class="card animate-slide-up" style="animation-delay: 100ms;">
+              <div class="flex items-center gap-3 mb-6">
+                <div class="stat-icon warning"><i data-lucide="bell"></i></div>
+                <div>
+                  <h3 class="font-semibold text-lg">Notification Settings</h3>
+                  <p class="text-sm text-muted">Configure how you receive alerts</p>
+                </div>
+              </div>
+              <div class="flex flex-col gap-4">
+                <div class="flex items-center justify-between p-4 rounded-lg" style="background: var(--muted);">
+                  <div>
+                    <p class="font-medium">Low Stock Alerts</p>
+                    <p class="text-sm text-muted">Get notified when products are running low</p>
+                  </div>
+                  <div class="switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg" style="background: var(--muted);">
+                  <div>
+                    <p class="font-medium">New Order Notifications</p>
+                    <p class="text-sm text-muted">Get notified for every new order</p>
+                  </div>
+                  <div class="switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg" style="background: var(--muted);">
+                  <div>
+                    <p class="font-medium">Message Alerts</p>
+                    <p class="text-sm text-muted">Get notified for new customer messages</p>
+                  </div>
+                  <div class="switch active" onclick="this.classList.toggle('active')"></div>
+                </div>
+                <div class="flex items-center justify-between p-4 rounded-lg" style="background: var(--muted);">
+                  <div>
+                    <p class="font-medium">Sync Status Updates</p>
+                    <p class="text-sm text-muted">Get notified about sync failures</p>
+                  </div>
+                  <div class="switch" onclick="this.classList.toggle('active')"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Actions -->
+          <div class="flex flex-col gap-6">
+            <div class="card animate-slide-up" style="animation-delay: 50ms;">
+              <h3 class="font-semibold text-lg mb-4">Quick Actions</h3>
+              <div class="flex flex-col gap-3">
+                <button class="btn btn-outline w-full justify-start">
+                  <i data-lucide="download"></i> Export Products
+                </button>
+                <button class="btn btn-outline w-full justify-start">
+                  <i data-lucide="upload"></i> Import Products
+                </button>
+                <button class="btn btn-outline w-full justify-start">
+                  <i data-lucide="file-text"></i> Generate Report
+                </button>
+                <button class="btn btn-outline w-full justify-start">
+                  <i data-lucide="refresh-cw"></i> Sync All Platforms
+                </button>
+              </div>
+            </div>
+
+            <div class="card animate-slide-up" style="animation-delay: 150ms;">
+              <h3 class="font-semibold text-lg mb-4">Danger Zone</h3>
+              <div class="flex flex-col gap-3">
+                <button class="btn btn-outline w-full justify-start" style="border-color: var(--destructive); color: var(--destructive);">
+                  <i data-lucide="trash-2"></i> Delete All Products
+                </button>
+                <button class="btn btn-destructive w-full justify-start" onclick="if(confirm('Are you sure you want to logout?')) logout()">
+                  <i data-lucide="log-out"></i> Logout
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveSettings() {
+      state.user = {
+        ...state.user,
+        name: document.getElementById('settingsName').value,
+        email: document.getElementById('settingsEmail').value,
+        businessName: document.getElementById('settingsBusiness').value,
+      };
+      saveState();
+      showToast('Settings saved successfully!');
+      render();
+    }
+
+    // ==================== MAIN RENDER ====================
+    function render() {
+      const app = document.getElementById('app');
+      
+      if (!state.user) {
+        state.currentPage = 'login';
+      }
+
+      if (state.currentPage === 'login') {
+        app.innerHTML = renderLoginPage();
+      } else {
+        let pageContent = '';
+        switch (state.currentPage) {
+          case 'dashboard': pageContent = renderDashboardPage(); break;
+          case 'products': pageContent = renderProductsPage(); break;
+          case 'inventory': pageContent = renderInventoryPage(); break;
+          case 'messages': pageContent = renderMessagesPage(); break;
+          case 'platforms': pageContent = renderPlatformsPage(); break;
+          case 'analytics': pageContent = renderAnalyticsPage(); break;
+          case 'settings': pageContent = renderSettingsPage(); break;
+          default: pageContent = renderDashboardPage();
+        }
+        app.innerHTML = `
+          <div class="app-container">
+            ${renderSidebar()}
+            <main class="main-content">
+              ${pageContent}
+            </main>
+          </div>
+        `;
+      }
+
+      // Initialize Lucide icons
+      lucide.createIcons();
+    }
+
+    // Initialize
+    if (state.user) {
+      state.currentPage = 'dashboard';
+    }
+    render();
+  </script>
+
+  <!-- ==================== ROUTES + SIMULATED LABELS (simulated.js) ==================== -->
+  <script>
+  (function () {
+    const PAGES = ['dashboard', 'products', 'inventory', 'messages', 'platforms', 'analytics', 'settings'];
+
+    const css = `
+      .sim-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px;
+        padding:10px 14px;border-radius:10px;background:#fff7e6;border:1px solid #f5d9ae;color:#8a4b08;font-size:14px}
+      .sim-banner strong{font-weight:700}
+      .sim-banner button{margin-left:auto;font:inherit;font-size:13px;cursor:pointer;border:1px solid #e0b877;
+        background:#fff;color:#8a4b08;border-radius:8px;padding:4px 12px}
+      .sim-banner button:hover{background:#fff0d6}
+      .sim-tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
+        background:#fff7e6;color:#8a4b08;border:1px solid #f5d9ae;border-radius:999px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+      .sim-login-note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#fff7e6;border:1px solid #f5d9ae;
+        color:#8a4b08;font-size:13px;text-align:center}
+    `;
+    const styleEl = document.createElement('style');
+    styleEl.textContent = css;
+    document.head.appendChild(styleEl);
+
+    window.resetSimulatedData = function () {
+      if (!confirm('Reset products, messages and platforms back to the original sample data?')) return;
+      ['sellerProducts', 'sellerMessages', 'sellerPlatforms'].forEach(k => localStorage.removeItem(k));
+      location.reload();
+    };
+
+    function decorate() {
+      const main = document.querySelector('.main-content');
+      if (main && !main.querySelector('.sim-banner')) {
+        const banner = document.createElement('div');
+        banner.className = 'sim-banner';
+        banner.setAttribute('role', 'note');
+        banner.innerHTML =
+          '<strong>Simulated data.</strong>' +
+          '<span>Products, stock, orders, messages and revenue shown here are sample content stored in your browser. ' +
+          'No real accounts or marketplace services are connected.</span>' +
+          '<button type="button" onclick="resetSimulatedData()">Reset sample data</button>';
+        main.insertBefore(banner, main.firstChild);
+      }
+      const title = document.querySelector('.page-title');
+      if (title && !title.querySelector('.sim-tag')) {
+        title.insertAdjacentHTML('beforeend', '<span class="sim-tag">Simulated</span>');
+      }
+      const form = document.querySelector('.login-form');
+      if (form && !form.querySelector('.sim-login-note')) {
+        form.insertAdjacentHTML('beforeend',
+          '<div class="sim-login-note"><strong>Demo mode:</strong> “Try Demo Account” opens the dashboard with ' +
+          'simulated seller activity. No real accounts or marketplace services are used.</div>');
+      }
+    }
+
+    const baseRender = window.render;
+    const baseNavigate = window.navigate;
+
+    function pageFromHash() {
+      const p = location.hash.replace(/^#\/?/, '');
+      return PAGES.includes(p) ? p : null;
+    }
+
+    window.render = function () {
+      baseRender();
+      decorate();
+      const target = state.user ? '#/' + state.currentPage : '#/login';
+      if (location.hash !== target) history.replaceState(null, '', target);
+    };
+
+    window.navigate = function (page) {
+      history.pushState(null, '', '#/' + page);
+      baseNavigate(page);
+    };
+
+    window.addEventListener('hashchange', function () {
+      if (!state.user) return;
+      const p = pageFromHash();
+      if (p && p !== state.currentPage) {
+        state.currentPage = p;
+        state.selectedPlatform = null;
+        state.selectedMessage = null;
+        window.render();
+      }
+    });
+
+    const initial = pageFromHash();
+    if (state.user && initial) state.currentPage = initial;
+    window.render();
+  })();
+  </script>
+
+</body>
+</html>
